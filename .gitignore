@@ -1,0 +1,11 @@
+docs/
+.github/
+.env
+.env.*
+!.env.example
+node_modules/
+client/dist/
+server/dist/
+data/
+AGENTS.md
+MEMORY.md
