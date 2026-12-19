@@ -1,5 +1,5 @@
 import cors from "@fastify/cors";
-import fastify, { type FastifyInstance } from "fastify";
+import fastify, { LogController, type FastifyInstance } from "fastify";
 import fastifyStatic from "@fastify/static";
 import path from "node:path";
 import { existsSync } from "node:fs";
@@ -38,7 +38,14 @@ interface BuildAppOptions {
 
 /** Fastify 인스턴스에 CORS, 세션/채팅 라우트와 정적 프런트엔드를 등록한다. */
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
-  const app = fastify({ logger: true, bodyLimit: 5 * 1024 * 1024 });
+  const app = fastify({
+    logger: true,
+    bodyLimit: 5 * 1024 * 1024,
+    logController: new LogController({
+      disableRequestLogging: (request) =>
+        request.method === "GET" && request.url.split("?", 1)[0] === "/api/models",
+    }),
+  });
   const providers: LLMProviders = {
     lmstudio: options.provider ?? options.providers?.lmstudio ?? new LMStudioProvider(),
     ollama: options.providers?.ollama ?? new OllamaProvider(),

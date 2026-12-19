@@ -62,9 +62,18 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+let pendingModelCatalog: Promise<ModelCatalog> | null = null;
+
 export const modelApi = {
   // 모델 목록과 전환 요청을 Provider 세부 구현과 분리해 노출한다.
-  list: () => request<ModelCatalog>("/api/models"),
+  list: () => {
+    if (!pendingModelCatalog) {
+      pendingModelCatalog = request<ModelCatalog>("/api/models").finally(() => {
+        pendingModelCatalog = null;
+      });
+    }
+    return pendingModelCatalog;
+  },
   switchTo: (provider: ProviderId, modelKey: string) =>
     request<ModelCatalog>("/api/models/switch", {
       method: "POST",
