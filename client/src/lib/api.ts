@@ -74,10 +74,11 @@ export const modelApi = {
     }
     return pendingModelCatalog;
   },
-  switchTo: (provider: ProviderId, modelKey: string) =>
+  switchTo: (provider: ProviderId, modelKey: string, signal?: AbortSignal) =>
     request<ModelCatalog>("/api/models/switch", {
       method: "POST",
       body: JSON.stringify({ provider, modelKey }),
+      signal,
     }),
 };
 

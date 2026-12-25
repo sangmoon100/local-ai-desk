@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
 import { ModelSelector } from "./ModelSelector";
+import { WorkspaceTabs, type WorkspaceMode } from "./WorkspaceTabs";
 import type { ChatMessage, ChatSession, LocalModel, ProviderId } from "../types/chat";
 
 interface ChatAreaProps {
@@ -27,6 +28,7 @@ interface ChatAreaProps {
   onStop: () => void;
   onOpenSidebar: () => void;
   onSuggestion: (value: string) => void;
+  onModeChange: (mode: WorkspaceMode) => void;
 }
 
 const suggestions = [
@@ -58,6 +60,7 @@ export function ChatArea({
   onStop,
   onOpenSidebar,
   onSuggestion,
+  onModeChange,
 }: ChatAreaProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const messages: ChatMessage[] = session?.messages ?? [];
@@ -78,7 +81,7 @@ export function ChatArea({
         >
           <Menu size={18} />
         </button>
-        <div className="min-w-0">
+        <div className="hidden min-w-0 sm:block">
           <h1 className="truncate text-sm font-semibold tracking-tight text-stone-800">
             {session?.title ?? "새 대화"}
           </h1>
@@ -86,14 +89,17 @@ export function ChatArea({
             {isStreaming ? "답변을 생성하는 중" : "로컬 대화"}
           </p>
         </div>
-        <ModelSelector
-          models={models}
-          activeModelKey={activeModelKey}
-          activeProvider={activeProvider}
-          isSwitching={isSwitching}
-          disabled={isStreaming}
-          onSelect={onModelSelect}
-        />
+        <div className="ml-auto flex items-center gap-3">
+          <WorkspaceTabs mode="chat" disabled={isStreaming || isSwitching} onChange={onModeChange} />
+          <ModelSelector
+            models={models}
+            activeModelKey={activeModelKey}
+            activeProvider={activeProvider}
+            isSwitching={isSwitching}
+            disabled={isStreaming}
+            onSelect={onModelSelect}
+          />
+        </div>
         <button
           type="button"
           onClick={onOpenSettings}

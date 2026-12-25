@@ -99,5 +99,6 @@ export function useModelCatalog({ onError }: UseModelCatalogOptions) {
     activeProvider: active.provider,
     isSwitching,
     selectModel,
+    refreshModels,
   };
 }

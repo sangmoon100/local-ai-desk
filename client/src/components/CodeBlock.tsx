@@ -27,7 +27,7 @@ export function CodeBlock({ language, text, children }: CodeBlockProps) {
     <div className="code-card group/code">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
         <span className="font-mono text-xs text-stone-400">
-          {language || "code"}
+          {language || "코드"}
         </span>
         <button
           type="button"

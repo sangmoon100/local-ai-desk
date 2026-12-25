@@ -1,44 +1,7 @@
-import { Children, isValidElement, type ReactNode } from "react";
-import ReactMarkdown, { type Components } from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { Bot, Clock3, User, Zap } from "lucide-react";
-import { CodeBlock } from "./CodeBlock";
+import { MarkdownContent } from "./MarkdownContent";
 import { ReasoningAccordion } from "./ReasoningAccordion";
 import type { ChatMessage } from "../types/chat";
-
-/** react-markdown의 pre/code 계층에서 언어명과 순수 코드 텍스트를 추출한다. */
-function getCodeContent(children: ReactNode): { language: string; text: string; content: ReactNode } {
-  const onlyChild = Children.count(children) === 1 ? Children.only(children) : null;
-  if (isValidElement<{ className?: string; children?: ReactNode }>(onlyChild)) {
-    const language = onlyChild.props.className?.match(/language-([\w-]+)/)?.[1] ?? "";
-    const content = onlyChild.props.children ?? "";
-    return { language, text: String(content).replace(/\n$/, ""), content };
-  }
-
-  return { language: "", text: String(children).replace(/\n$/, ""), content: children };
-}
-
-const markdownComponents: Components = {
-  img() {
-    return null;
-  },
-  // 펜스 코드 블록만 전용 코드 카드로 치환하고 인라인 코드는 기본 렌더링을 유지한다.
-  pre({ children }) {
-    const code = getCodeContent(children);
-    return (
-      <CodeBlock language={code.language} text={code.text}>
-        {code.content}
-      </CodeBlock>
-    );
-  },
-  code({ className, children, ...props }) {
-    return (
-      <code className={className} {...props}>
-        {children}
-      </code>
-    );
-  },
-};
 
 interface MessageBubbleProps {
   message: ChatMessage;
@@ -93,11 +56,7 @@ export function MessageBubble({
               />
             )}
             {message.content ? (
-              <div className="markdown-body max-w-none text-base leading-7">
-                <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                  {message.content}
-                </ReactMarkdown>
-              </div>
+              <MarkdownContent content={message.content} className="text-base leading-7" />
             ) : (
               !isThinking && isGenerating && (
                 <span className="inline-flex items-center gap-1.5 py-2 text-sm text-stone-400">

@@ -33,10 +33,10 @@ export function ModelSelector({
   );
 
   return (
-    <div className="ml-auto flex items-center gap-2">
+    <div className="flex items-center gap-2">
       <span
         role="status"
-        className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-micro font-medium ${
+        className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-micro font-medium sm:flex ${
           isSwitching
             ? "border-amber-200/70 bg-amber-50/80 text-amber-800"
             : active
